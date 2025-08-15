@@ -1,0 +1,19 @@
+output "alb_dns_name" {
+  value = aws_lb.this.dns_name
+}
+
+output "alb_arn" {
+  value = aws_lb.this.arn
+}
+
+output "app_target_group_arn" {
+  value = aws_lb_target_group.app.arn
+}
+
+# output "phpmyadmin_target_group_arn" {
+#   value = aws_lb_target_group.phpmyadmin.arn
+# }
+
+# output "https_listener_arn" {
+#   value = aws_lb_listener.https.arn
+# }
