@@ -1,10 +1,10 @@
 <!-- @format -->
 
-# 🚀 ECS Autoscaling Infrastructure - LD Hijau Project
+# 🚀 ECS Autoscaling Infrastructure - App Project
 
 ## 📋 Overview
 
-This project implements a complete **Amazon ECS (Elastic Container Service)** infrastructure with **autoscaling capabilities** for the LD Hijau application. The infrastructure is built using Terraform and includes a multi-tier architecture with load balancing, service discovery, and automated scaling based on CPU utilization.
+This project implements a complete **Amazon ECS (Elastic Container Service)** infrastructure with **autoscaling capabilities** for the App application. The infrastructure is built using Terraform and includes a multi-tier architecture with load balancing, service discovery, and automated scaling based on CPU utilization.
 
 ## 🏗️ Architecture
 
@@ -81,7 +81,7 @@ aws_region     = "ap-southeast-1"
 aws_access_key = "YOUR_ACCESS_KEY"
 aws_secret_key = "YOUR_SECRET_KEY"
 
-project_name   = "ld-hijau"
+project_name   = "app-project"
 vpc_cidr       = "10.4.0.0/16"
 azs            = ["ap-southeast-1a", "ap-southeast-1b"]
 key_name       = "your-key-pair-name"
@@ -100,7 +100,7 @@ db_root_password  = "your-secure-root-password"
 
 # Tags
 tags = {
-  Project = "ld-hijau"
+  Project = "app-project"
   Env     = "dev"
 }
 
@@ -132,13 +132,13 @@ terraform apply
 
 ```bash
 # Check ECS cluster status
-aws ecs describe-clusters --cluster ld-hijau-cluster
+aws ecs describe-clusters --cluster app-project-cluster
 
 # Check ALB health
-aws elbv2 describe-load-balancers --names ld-hijau-alb
+aws elbv2 describe-load-balancers --names app-project-alb
 
 # Check autoscaling group
-aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names ld-hijau-cluster-asg
+aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names app-project-cluster-asg
 ```
 
 ## 🧪 Testing Autoscaling
@@ -280,10 +280,10 @@ Internal service communication using AWS Service Discovery:
 
 ```bash
 # Check ECS service status
-aws ecs describe-services --cluster ld-hijau-cluster --services ld-hijau-app-service
+aws ecs describe-services --cluster app-project-cluster --services app-project-app-service
 
 # Check autoscaling activities
-aws application-autoscaling describe-scaling-activities --service-namespace ecs --resource-id service/ld-hijau-cluster/ld-hijau-app-service
+aws application-autoscaling describe-scaling-activities --service-namespace ecs --resource-id service/app-project-cluster/app-project-app-service
 
 # Check ALB target health
 aws elbv2 describe-target-health --target-group-arn <target-group-arn>
