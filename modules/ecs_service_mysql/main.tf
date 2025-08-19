@@ -75,6 +75,12 @@ resource "aws_ecs_service" "this" {
   }
 
   depends_on = [aws_cloudwatch_log_group.mysql_logs]
+
+    # Placement constraints untuk MySQL
+  # placement_constraints {
+  #   type       = "distinctInstance"
+  #   expression = "attribute:ecs.availability-zone"
+  # }
 }
 
 # ─────────────────────────────────────────────────────────────

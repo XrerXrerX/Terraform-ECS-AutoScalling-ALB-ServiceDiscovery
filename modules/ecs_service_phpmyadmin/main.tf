@@ -64,7 +64,11 @@ resource "aws_ecs_service" "this" {
   #   container_port   = 80
   # }
 
-
+  # Placement constraints untuk PHPMyAdmin
+  # placement_constraints {
+  #   type       = "distinctInstance"
+  #   expression = "attribute:ecs.availability-zone"
+  # }
 
   depends_on = [aws_cloudwatch_log_group.phpmyadmin_logs]
 }
