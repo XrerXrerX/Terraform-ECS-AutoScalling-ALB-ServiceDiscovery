@@ -108,17 +108,17 @@ resource "aws_ecs_service" "this" {
 # ECS SERVICE AUTOSCALING
 # ─────────────────────────────────────────────────────────────
 
-# CloudWatch Alarm untuk CPU Utilization
+# CloudWatch Alarm untuk CPU Utilization - Scale Up
 resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   alarm_name          = "${aws_ecs_service.this.name}-cpu-high"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = "2"
   metric_name         = "CPUUtilization"
   namespace           = "AWS/ECS"
-  period              = "60"
+  period              = "300"
   statistic           = "Average"
-  threshold           = "70"
-  alarm_description   = "This metric monitors ECS CPU utilization"
+  threshold           = "75"
+  alarm_description   = "App ECS CPU utilization high - scale up"
   alarm_actions       = [aws_appautoscaling_policy.ecs_cpu_policy.arn]
 
   dimensions = {
@@ -127,16 +127,17 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   }
 }
 
+# CloudWatch Alarm untuk CPU Utilization - Scale Down
 resource "aws_cloudwatch_metric_alarm" "cpu_low" {
   alarm_name          = "${aws_ecs_service.this.name}-cpu-low"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = "2"
   metric_name         = "CPUUtilization"
   namespace           = "AWS/ECS"
-  period              = "60"
+  period              = "300"
   statistic           = "Average"
-  threshold           = "50"  # Changed from 30 to 50 for scale down
-  alarm_description   = "This metric monitors ECS CPU utilization"
+  threshold           = "55"
+  alarm_description   = "App ECS CPU utilization low - scale down"
   alarm_actions       = [aws_appautoscaling_policy.ecs_cpu_policy.arn]
 
   dimensions = {
@@ -147,14 +148,14 @@ resource "aws_cloudwatch_metric_alarm" "cpu_low" {
 
 # Application Auto Scaling Target
 resource "aws_appautoscaling_target" "ecs_target" {
-  max_capacity       = 4  # Restored to 4 as requested
-  min_capacity       = 1  # Keep at 1 for efficiency
+  max_capacity       = 5  # Max 5 tasks for cost control
+  min_capacity       = 1  # Min 1 task for availability
   resource_id        = "service/${var.cluster_id}/${aws_ecs_service.this.name}"
   scalable_dimension = "ecs:service:DesiredCount"
   service_namespace  = "ecs"
 }
 
-# Application Auto Scaling Policy
+# Application Auto Scaling Policy - Target Tracking
 resource "aws_appautoscaling_policy" "ecs_cpu_policy" {
   name               = "${aws_ecs_service.this.name}-cpu-autoscaling"
   policy_type        = "TargetTrackingScaling"
@@ -166,8 +167,8 @@ resource "aws_appautoscaling_policy" "ecs_cpu_policy" {
     predefined_metric_specification {
       predefined_metric_type = "ECSServiceAverageCPUUtilization"
     }
-    target_value = 70.0
-    scale_in_cooldown  = 300
-    scale_out_cooldown = 300
+    target_value       = 65.0  # Optimal target between 55% and 75%
+    scale_in_cooldown  = 300   # 5 minutes - conservative
+    scale_out_cooldown = 300   # 5 minutes - prevents flapping
   }
 }
